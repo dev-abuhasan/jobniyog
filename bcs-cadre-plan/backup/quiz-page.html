@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCQ উত্তরপত্র</title>
+<meta name="claude:search" content="A Bangla multiple-choice quiz that looks like an OMR answer sheet. You pick a quiz, fill one bubble per question, mark each answer sure, 50/50 or a guess, and get the net score with every question explained. Other names: MCQ test, mock exam, quiz app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0f14);--ink:light-dark(#1d1418,#f7ecf0);--soft:light-dark(#6b5660,#c3aab5);--rose:light-dark(#c2185b,#ff7aa8);--tint:light-dark(#fde7ef,#371a27);--line:light-dark(#efb6cb,#6a2f48);--on:light-dark(#fff,#1a0f14);--ok:light-dark(#0b6b3a,#7fe0a8);--no:light-dark(#b3261e,#ff9a90);--mid:light-dark(#7a5200,#f2c661)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hind Siliguri","Noto Sans Bengali",sans-serif;overflow-x:clip}
+header{background:var(--tint);border-bottom:2px solid var(--rose)}
+header>div,main{max-width:760px;margin:auto;padding:14px 16px}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+h1{font-size:22px;line-height:1.25;margin:0}h2{font-size:24px;line-height:1.4;margin:18px 0 16px}
+h3{font-size:18px;margin:26px 0 4px;color:var(--rose)}p{margin:8px 0}button{font:inherit;color:inherit;background:none;border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--rose);border-color:var(--rose);color:var(--on);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.row button{flex:1 1 130px}
+.opt,.quiz{display:flex;align-items:center;gap:14px;width:100%;text-align:start;margin:10px 0;padding:12px 14px}
+.bub{flex:none;width:34px;height:34px;border:2px solid var(--rose);border-radius:50%;display:grid;place-items:center;color:var(--rose);font-weight:600;line-height:1}
+[aria-pressed=true]{background:var(--tint);border-color:var(--rose)}.opt[aria-pressed=true] .bub{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.quiz{justify-content:space-between}.quiz b{display:block;font-size:18px}.quiz span,.soft{color:var(--soft);font-size:15px}.quiz em{font-style:normal;font-weight:700;color:var(--rose);text-align:end}
+#clock{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.late{color:var(--no)}
+.sheet{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.sheet button{min-height:44px;width:44px;padding:0;border-radius:50%}
+.sheet .sure{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sheet .half{background:var(--line)}.sheet .skip{border-style:dashed}.sheet [aria-current]{outline:3px solid var(--rose);outline-offset:1px}
+.score{font-size:52px;line-height:1.1;font-weight:700;color:var(--rose);margin:12px 0 0}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:15px;color:var(--soft);font-weight:600}.res{border-top:1px solid var(--line);padding:14px 0}.res p{margin:4px 0}.tag{font-weight:700}.ok{color:var(--ok)}.no{color:var(--no)}.mid{color:var(--mid)}
+</style></head><body>
+<header><div><h1 id="title">MCQ উত্তরপত্র</h1><span id="clock" aria-live="off"></span></div></header>
+<main id="app"><p>টেস্টের তালিকা আসছে…</p></main>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),L=['ক','খ','গ','ঘ'];
+const el=(t,c,x,f)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(f)e.onclick=f;return e};
+const C={n:'নিশ্চিত',h:'৫০/৫০',a:'আন্দাজ'},mk=v=>(v>0?'+':v<0?'−':'')+bn(Math.abs(v));
+let db=null,quizzes=[],results=[],Q=null,S=null,tick=null,view='home',saving=Promise.resolve();
+const mem={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const put=(path,data)=>saving=saving.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).then(()=>true,()=>false);
+const limit=q=>Math.round(q.questions.length*36);
+const mark=(q,a)=>{let r=0,w=0,s=0;q.questions.forEach((x,i)=>{const z=a[i];if(!z||z.o==null)s++;else z.o===x.a?r++:w++});return{right:r,wrong:w,skip:s,net:r-w*.5}};
+const clear=t=>{clearInterval(tick);app.textContent='';$('clock').textContent='';$('title').textContent=t;scrollTo(0,0)};
+function home(){view='home';Q=S=null;clear('MCQ উত্তরপত্র');
+ if(!quizzes.length){app.append(el('h2','','এখনো কোনো টেস্ট নেই'),el('p','soft','নতুন টেস্ট এলে এখানে দেখা যাবে।'));return}
+ app.append(el('h2','','কোন টেস্ট দেবেন?'));
+ let sub='';for(const q of quizzes){const g=q.day||'';if(g!==sub){sub=g;app.append(el('h3','',g))}const last=results.filter(r=>r.quiz===q.id).sort((a,b)=>b.at-a.at)[0],d=mem.get('d:'+q.id)||q.draft;
+  const b=el('button','quiz','',()=>last&&!d?review(q,last.answers,last.seconds):start(q)),l=el('div'),n=q.questions.length;
+  l.append(el('b','',bn(q.order%100)+'. '+q.title),el('span','',(q.subject?q.subject+', ':'')+bn(n)+' প্রশ্ন, '+bn(Math.ceil(limit(q)/60))+' মিনিট'));
+  b.append(l,el('em','',d?'চালিয়ে যান':last?'নেট '+bn(mark(q,last.answers).net)+' / '+bn(n):'শুরু করুন'));app.append(b)}}
+function start(q,fresh){Q=q;const d=fresh?null:[mem.get('d:'+q.id),q.draft].filter(Boolean).sort((a,b)=>b.t-a.t)[0];
+ S=d?JSON.parse(JSON.stringify(d)):{a:{},i:0,sec:0,t:Date.now()};ask()}
+function keep(remote){S.t=Date.now();mem.set('d:'+Q.id,S);if(remote&&db){Q.draft=JSON.parse(JSON.stringify(S));put('drafts/'+Q.id,Q.draft)}}
+function clock(){const r=limit(Q)-S.sec,m=Math.abs(r),c=$('clock');c.className=r<0?'late':'';c.textContent=(r<0?'+':'')+bn(Math.floor(m/60))+':'+bn(String(m%60).padStart(2,'0'))}
+function ask(){view='ask';clear(Q.title);clock();tick=setInterval(()=>{if(document.hidden)return;S.sec++;clock();if(S.sec%5===0)mem.set('d:'+Q.id,S)},1000);
+ const n=Q.questions.length,x=Q.questions[S.i],z=S.a[S.i]||{};
+ app.append(el('p','soft','প্রশ্ন '+bn(S.i+1)+' / '+bn(n)),el('h2','',x.q));
+ x.o.forEach((o,k)=>{const b=el('button','opt','',()=>{S.a[S.i]={o:k,c:null};keep();ask()});b.setAttribute('aria-pressed',z.o===k);b.append(el('span','bub',L[k]),el('span','',o));app.append(b)});
+ const next=()=>{keep(true);if(S.i<n-1){S.i++;ask()}else finish()};
+ const r=el('div','row');Object.entries(C).forEach(([c,t])=>{const b=el('button',z.o!=null?'go':'',t,()=>{S.a[S.i].c=c;next()});b.disabled=z.o==null;r.append(b)});
+ r.append(el('button','','বাদ দিন',()=>{S.a[S.i]={o:null,c:null};next()}));app.append(r);
+ if(z.o==null)app.append(el('p','soft','একটা ঘর ভরাট করুন, তারপর বলুন কতটা নিশ্চিত।'));
+ sheet();const f=el('div','row');if(S.i)f.append(el('button','','আগের প্রশ্ন',()=>{S.i--;keep();ask()}));f.append(el('button','','জমা দিন',finish));f.append(el('button','','তালিকায় ফিরুন',()=>{keep(true);home()}));app.append(f)}
+function sheet(){const s=el('div','sheet');Q.questions.forEach((_,i)=>{const z=S.a[i],b=el('button',!z?'':z.o==null?'skip':z.c==='n'?'sure':'half',bn(i+1),()=>{S.i=i;keep();ask()});if(view==='ask'&&i===S.i)b.setAttribute('aria-current','step');b.setAttribute('aria-label','প্রশ্ন '+bn(i+1)+(!z?', বাকি':z.o==null?', বাদ':', উত্তর দেওয়া'));s.append(b)});app.append(s)}
+function finish(){view='end';clear(Q.title);const left=Q.questions.filter((_,i)=>!S.a[i]).length,un=Q.questions.filter((_,i)=>S.a[i]&&S.a[i].o!=null&&!S.a[i].c).length;
+ app.append(el('h2','',left?bn(left)+'টা প্রশ্ন এখনো দেখা হয়নি':'সব প্রশ্ন দেখা শেষ'));if(un)app.append(el('p','soft',bn(un)+'টায় কতটা নিশ্চিত, বলা হয়নি।'));sheet();
+ const r=el('div','row');r.append(el('button','','আবার দেখি',ask));r.append(el('button','go','জমা দিন',async e=>{e.target.disabled=true;
+  const rec={quiz:Q.id,title:Q.title,at:Date.now(),seconds:S.sec,answers:S.a,...mark(Q,S.a)},q=Q;results.push(rec);mem.del('d:'+q.id);q.draft=null;
+  let ok=false;if(db){ok=await put('results/'+q.id+'-'+rec.at,rec);put('drafts/'+q.id,null)}
+  if(!ok)mem.set('r:'+q.id,rec);review(q,rec.answers,rec.seconds,ok)}));app.append(r)}
+function review(q,a,sec,saved){view='review';clear(q.title);Q=q;const m=mark(q,a),n=q.questions.length;
+ let bad=0;q.questions.forEach((x,i)=>{const z=a[i];if(z&&z.o!=null&&z.o!==x.a&&z.c==='n')bad++});
+ app.append(el('p','score','নেট '+bn(m.net)+' / '+bn(n)),el('p','','ঠিক '+bn(m.right)+', ভুল '+bn(m.wrong)+', বাদ '+bn(m.skip)+'। সময় '+bn(Math.floor(sec/60))+' মিনিট '+bn(sec%60)+' সেকেন্ড।'));
+ if(bad)app.append(el('p','no',bn(bad)+'টায় নিশ্চিত ছিলেন, তবু ভুল। এগুলো আগে দেখুন।'));
+ const tb=el('table'),hr=el('tr');['ধরন','ঠিক','ভুল','মার্ক'].forEach(t=>hr.append(el('th','',t)));tb.append(hr);
+ Object.entries(C).forEach(([c,t])=>{let r=0,w=0;q.questions.forEach((x,i)=>{const z=a[i];if(z&&z.o!=null&&z.c===c)z.o===x.a?r++:w++});if(r+w){const tr=el('tr');[t,bn(r),bn(w),mk(r-w*.5)].forEach(v=>tr.append(el('td','',v)));tb.append(tr)}});if(tb.rows.length>1)app.append(tb);
+ if(saved===true)app.append(el('p','soft','ফল সেভ হয়েছে। চ্যাটে শুধু লিখুন: টেস্ট শেষ'));
+ if(saved===false)app.append(el('p','no','ফল সেভ হয়নি। নিচের বোতামে কপি করে চ্যাটে দিন।'));
+ const txt=q.title+': '+q.questions.map((x,i)=>{const z=a[i];return bn(i+1)+(!z||z.o==null?'বাদ':L[z.o]+({n:'-ন',h:'-৫০',a:'-আ'}[z.c]||''))}).join(' ');
+ q.questions.forEach((x,i)=>{const z=a[i],o=z&&z.o!=null?z.o:null,c=o==null?'mid':o===x.a?'ok':'no',d=el('div','res'),h=el('p');
+  h.append(el('b','',bn(i+1)+'. '+x.q+' '),el('span','tag '+c,(o==null?'বাদ, ০':o===x.a?'ঠিক, +১':'ভুল, −০.৫')));d.append(h);
+  if(o!=null)d.append(el('p','','আপনার উত্তর: '+x.o[o]+(C[z.c]?' ('+C[z.c]+')':'')));
+  d.append(el('p','','ঠিক উত্তর: '+x.o[x.a]),el('p','soft',x.why));app.append(d)});
+ const r=el('div','row');r.append(el('button','go','তালিকায় ফিরুন',home),el('button','','আবার দিন',()=>start(q,true)),el('button','','উত্তর কপি করুন',e=>navigator.clipboard.writeText(txt).then(()=>e.target.textContent='কপি হয়েছে',()=>{e.target.replaceWith(el('p','',txt))})));app.append(r)}
+async function load(){const wait=new Promise((_,j)=>setTimeout(()=>j(0),15000));
+ try{db=await Promise.race([window.claude?.use?claude.use('db'):null,wait]);if(!db)throw 0;
+  const [q,d,r]=await Promise.race([Promise.all(['quizzes','drafts','results'].map(c=>db.collection(c).get())),wait]);
+  const dr={};d.docs.forEach(x=>dr[x.id]=x.data());quizzes=q.docs.map(x=>({...x.data(),id:x.id,draft:dr[x.id]||null}));const dy=x=>Math.floor(x.order/100);quizzes.sort((a,b)=>dy(b)-dy(a)||a.order-b.order);
+  results=r.docs.map(x=>({...x.data()}));home()
+ }catch{clear('MCQ উত্তরপত্র');app.append(el('h2','','টেস্টগুলো আনা গেল না'),el('p','','Claude-এ সাইন ইন করা আছে কি না দেখুন, তারপর আবার চেষ্টা করুন।'),el('button','go','আবার চেষ্টা',()=>{app.textContent='টেস্টের তালিকা আসছে…';load()}))}}
+window.claude?.hot?.snapshot?.(()=>{if(S&&Q&&(view==='ask'||view==='end'))mem.set('d:'+Q.id,S);return{}});
+load()}</script></body></html>

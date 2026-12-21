@@ -1,0 +1,75 @@
+{
+ "day": "২১ ডিসেম্বর",
+ "order": 2026122105,
+ "questions": [
+  {
+   "a": 2,
+   "o": [
+    "Hamlet",
+    "Macbeth",
+    "Romeo and Juliet",
+    "King Lear"
+   ],
+   "q": "Which is NOT one of Shakespeare's four great tragedies?",
+   "why": "৪ বড়: Hamlet, Othello, King Lear, Macbeth। Romeo and Juliet ট্র্যাজেডি, তবে এই চারের নয়।"
+  },
+  {
+   "a": 0,
+   "o": [
+    "The Merchant of Venice",
+    "Othello",
+    "The Tempest",
+    "Twelfth Night"
+   ],
+   "q": "Shylock is a character in —",
+   "why": "Shylock, Portia → Merchant of Venice।"
+  },
+  {
+   "a": 3,
+   "o": [
+    "Hamlet",
+    "Macbeth",
+    "Julius Caesar",
+    "As You Like It"
+   ],
+   "q": "\"All the world's a stage\" is from —",
+   "why": "As You Like It।"
+  },
+  {
+   "a": 1,
+   "o": [
+    "King Lear",
+    "The Tempest",
+    "Hamlet",
+    "Othello"
+   ],
+   "q": "Shakespeare's last complete play is —",
+   "why": "The Tempest; চরিত্র Prospero, Miranda।"
+  },
+  {
+   "a": 2,
+   "o": [
+    "37",
+    "100",
+    "154",
+    "144"
+   ],
+   "q": "How many sonnets did Shakespeare write?",
+   "why": "নাটক ৩৭, সনেট ১৫৪।"
+  },
+  {
+   "a": 0,
+   "o": [
+    "Christopher Marlowe",
+    "Ben Jonson",
+    "Edmund Spenser",
+    "Francis Bacon"
+   ],
+   "q": "Doctor Faustus was written by —",
+   "why": "Marlowe। Spenser: The Faerie Queene; Bacon: Essays।"
+  }
+ ],
+ "subject": "ইংরেজি",
+ "title": "Shakespeare ও Elizabethan যুগ",
+ "topic": "Shakespeare"
+}

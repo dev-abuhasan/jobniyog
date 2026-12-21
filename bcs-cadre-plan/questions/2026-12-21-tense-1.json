@@ -1,0 +1,119 @@
+{
+ "title": "Tense ও verb-এর রূপ, ১ম ভাগ",
+ "subject": "ইংরেজি",
+ "topic": "Tense, Right form of verb",
+ "day": "২১ ডিসেম্বর",
+ "order": 2026122102,
+ "questions": [
+  {
+   "q": "She ___ to school every day.",
+   "o": [
+    "go",
+    "goes",
+    "went",
+    "going"
+   ],
+   "a": 1,
+   "why": "রোজের কাজ, present indefinite; he/she/it হলে verb-এ s/es।"
+  },
+  {
+   "q": "‘go’-এর past participle (V3) কোনটি?",
+   "o": [
+    "went",
+    "goes",
+    "gone",
+    "going"
+   ],
+   "a": 2,
+   "why": "go, went, gone: have/had-এর পরে gone।"
+  },
+  {
+   "q": "Look! They ___ football now.",
+   "o": [
+    "play",
+    "played",
+    "are playing",
+    "have played"
+   ],
+   "a": 2,
+   "why": "now, look: এখন চলছে, am/is/are + ing।"
+  },
+  {
+   "q": "I ___ my homework already.",
+   "o": [
+    "did",
+    "have done",
+    "do",
+    "had done"
+   ],
+   "a": 1,
+   "why": "already: present perfect, have/has + V3।"
+  },
+  {
+   "q": "He ___ to Dhaka yesterday.",
+   "o": [
+    "goes",
+    "has gone",
+    "went",
+    "had gone"
+   ],
+   "a": 2,
+   "why": "yesterday: past indefinite, V2।"
+  },
+  {
+   "q": "Water ___ at 100°C.",
+   "o": [
+    "boil",
+    "boils",
+    "boiled",
+    "is boiling"
+   ],
+   "a": 1,
+   "why": "চিরসত্য সব সময় present indefinite।"
+  },
+  {
+   "q": "If it rains, we ___ at home.",
+   "o": [
+    "stay",
+    "stayed",
+    "will stay",
+    "would stay"
+   ],
+   "a": 2,
+   "why": "If-এর অংশ present হলে অন্য অংশে will + V1।"
+  },
+  {
+   "q": "‘Rahim eats rice.’ বাক্যে object কোনটি?",
+   "o": [
+    "Rahim",
+    "eats",
+    "rice",
+    "কোনোটি নয়"
+   ],
+   "a": 2,
+   "why": "কে খায়: Rahim (subject); কী খায়: rice (object)।"
+  },
+  {
+   "q": "She ___ in Dhaka since 2020.",
+   "o": [
+    "lives",
+    "is living",
+    "has been living",
+    "lived"
+   ],
+   "a": 2,
+   "why": "since/for দিয়ে অতীত থেকে এখনো চলছে: have/has been + ing।"
+  },
+  {
+   "q": "I ___ him for ten years.",
+   "o": [
+    "know",
+    "am knowing",
+    "have known",
+    "knew"
+   ],
+   "a": 2,
+   "why": "know, like, believe-এর continuous হয় না; for থাকায় have known।"
+  }
+ ]
+}
